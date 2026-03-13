@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suites arithmétiques — Exercices interactifs</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --surface2: #22222c;
+    --border: #2e2e3a;
+    --accent: #e8c84a;
+    --accent2: #7ecff0;
+    --accent3: #f07e9a;
+    --ok: #5dce8e;
+    --fail: #f07e9a;
+    --text: #e8e8f0;
+    --muted: #888898;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    transition: all .2s;
+  }
+  .nav-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-tab.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+
+  /* MAIN */
+  main { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .exercise { display: none; animation: fadeIn .3s ease; }
+  .exercise.visible { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* EXERCISE HEADER */
+  .ex-header {
+    margin-bottom: 32px;
+  }
+  .ex-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .ex-tag.blue { background: var(--accent2); }
+  .ex-tag.pink { background: var(--accent3); }
+  .ex-tag.green { background: var(--ok); }
+  .ex-tag.multi { background: linear-gradient(90deg, var(--accent), var(--accent3)); }
+  .ex-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .ex-header p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* CONTEXT BOX */
+  .context {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 28px;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .context strong { color: var(--accent2); }
+
+  /* QUESTION BLOCK */
+  .question-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+  .question-block .q-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 8px;
+  }
+  .question-block .q-text {
+    font-size: 15px;
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .question-block .q-text em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* INPUTS */
+  .answer-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .math-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .2s;
+    min-width: 140px;
+  }
+  .math-input:focus { border-color: var(--accent); }
+  .math-input.correct { border-color: var(--ok); background: #1a2e23; }
+  .math-input.wrong { border-color: var(--fail); background: #2e1a1f; }
+
+  .btn-check {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn-check:hover { opacity: .85; }
+  .btn-check:active { transform: scale(.97); }
+  .btn-check.blue { background: var(--accent2); }
+  .btn-check.pink { background: var(--accent3); }
+  .btn-check.green { background: var(--ok); }
+
+  .feedback {
+    font-size: 13px;
+    margin-top: 8px;
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .feedback.ok { color: var(--ok); }
+  .feedback.ko { color: var(--fail); }
+  .feedback .icon { font-size: 15px; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* SCORE BADGE */
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .score-num { font-family: 'DM Mono', monospace; color: var(--accent); font-size: 15px; }
+
+  /* CANVAS repère */
+  .canvas-wrap {
+    position: relative;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 14px;
+    cursor: crosshair;
+  }
+  canvas { display: block; }
+  .canvas-info {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-info span { color: var(--accent2); font-family: 'DM Mono', monospace; }
+  .canvas-btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-canvas {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-canvas:hover { border-color: var(--accent2); color: var(--accent2); }
+  .btn-canvas.validate { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .btn-canvas.validate:hover { opacity: .85; }
+
+  .points-status {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .points-status .placed { color: var(--accent); font-family: 'DM Mono', monospace; }
+
+  /* MCQ */
+  .mcq-options { display: flex; flex-direction: column; gap: 8px; }
+  .mcq-opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mcq-opt:hover { border-color: var(--accent); }
+  .mcq-opt .opt-letter {
+    width: 24px; height: 24px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+    transition: all .2s;
+  }
+  .mcq-opt:hover .opt-letter { border-color: var(--accent); color: var(--accent); }
+  .mcq-opt.selected { border-color: var(--accent); background: #2a2814; }
+  .mcq-opt.selected .opt-letter { background: var(--accent); color: #000; border-color: var(--accent); }
+  .mcq-opt.correct-ans { border-color: var(--ok); background: #1a2e23; pointer-events: none; }
+  .mcq-opt.wrong-ans { border-color: var(--fail); background: #2e1a1f; pointer-events: none; }
+  .mcq-opt.disabled { pointer-events: none; opacity: .6; }
+
+  /* INÉQUATION */
+  .ineq-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ineq-label { font-family: 'DM Mono', monospace; color: var(--accent2); font-size: 15px; }
+
+  /* SOMME */
+  .sum-formula {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+
+  /* SECTION DIVIDER */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  /* HINT */
+  .hint-btn {
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+    margin-top: 6px;
+  }
+  .hint-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .hint-box {
+    display: none;
+    background: #1a1f2e;
+    border: 1px solid var(--accent2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--accent2);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .hint-box.visible { display: block; }
+
+  /* SUCCESS BANNER */
+  .success-banner {
+    background: linear-gradient(135deg, #1a2e23, #0f1e18);
+    border: 1px solid var(--ok);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    text-align: center;
+    margin-top: 24px;
+    display: none;
+  }
+  .success-banner.visible { display: block; animation: fadeIn .4s ease; }
+  .success-banner .icon { font-size: 32px; margin-bottom: 8px; }
+  .success-banner h3 { font-family: 'DM Serif Display', serif; color: var(--ok); font-size: 1.2rem; margin-bottom: 4px; }
+  .success-banner p { color: var(--muted); font-size: 13px; }
+
+  /* EX5 SPECIAL */
+  .ex5-part {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .ex5-part-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ex5-part-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .kbd { font-family: 'DM Mono', monospace; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 13px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; flex-direction: column; align-items: flex-start; }
+    main { padding: 24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Suites arithmétiques</h1>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showEx(1)">① Exprimer uₙ</button>
+    <button class="nav-tab" onclick="showEx(2)">② Inéquation</button>
+    <button class="nav-tab" onclick="showEx(3)">③ Nuage de points</button>
+    <button class="nav-tab" onclick="showEx(4)">④ Somme</button>
+    <button class="nav-tab" onclick="showEx(5)">⑤ Exercice type</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- EXERCICE 1 — Exprimer uₙ en fonction de n -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="exercise visible" id="ex1">
+  <div class="ex-header">
+    <span class="ex-tag">Exercice 1</span>
+    <h2>Exprimer <em>uₙ</em> en fonction de <em>n</em></h2>
+    <p>Entraîne-toi à écrire la formule générale d'une suite arithmétique à partir des données fournies.</p>
+  </div>
+
+  <div class="score-display">
+    <span>Score :</span>
+    <span class="score-num" id="ex1-score">0 / 4</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="ex1-progress"></div></div>
+
+  <!-- Q1.1 -->
+  <div class="question-block" id="ex1-q1">
+    <div class="q-label">Question 1</div>
+    <div class="q-text">Une suite arithmétique a pour premier terme <em>u₁ = 50</em> et pour raison <em>r = 8</em>.<br>Exprimer <em>uₙ</em> en fonction de <em>n</em> (forme la plus réduite).</div>
+    <div class="answer-row">
+      <span class="ineq-label">uₙ =</span>
+      <input class="math-input" id="ex1-q1-inp" placeholder="uₙ = ?" style="min-width:180px;" />
+      <button class="btn-check" onclick="checkEx1(1)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex1-q1-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h1-1')">💡 Aide</button>
+    <div class="hint-box" id="h1-1">La formule générale est : <strong>uₙ = u₁ + (n − 1) × r</strong>. Remplace u₁ et r par leurs valeurs, développe, puis réduis.</div>
+  </div>
+
+  <!-- Q1.2 -->
+  <div class="question-block" id="ex1-q2">
+    <div class="q-label">Question 2</div>
+    <div class="q-text">Une suite arithmétique a pour premier terme <em>u₁ = 200</em> et pour raison <em>r = −12</em>.<br>Exprimer <em>uₙ</em> en fonction de <em>n</em>.</div>
+    <div class="answer-row">
+      <span class="ineq-label">uₙ =</span>
+      <input class="math-input" id="ex1-q2-inp" placeholder="uₙ = ?" style="min-width:200px;" />
+      <button class="btn-check" onclick="checkEx1(2)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex1-q2-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h1-2')">💡 Aide</button>
+    <div class="hint-box" id="h1-2">Applique uₙ = u₁ + (n − 1) × r avec u₁ = 200 et r = −12. Développe la parenthèse, puis regroupe les termes constants.</div>
+  </div>
+
+  <!-- Q1.3 -->
+  <div class="question-block" id="ex1-q3">
+    <div class="q-label">Question 3</div>
+    <div class="q-text">On sait que <em>u₃ = 47</em> et <em>u₅ = 63</em>. Trouver <em>r</em> puis exprimer <em>uₙ</em> en fonction de <em>n</em>.</div>
+    <div class="answer-row">
+      <span class="ineq-label">r =</span>
+      <input class="math-input" id="ex1-q3-r" placeholder="?" style="min-width:80px; max-width:90px;" />
+    </div>
+    <div class="answer-row" style="margin-top:8px;">
+      <span class="ineq-label">uₙ =</span>
+      <input class="math-input" id="ex1-q3-inp" placeholder="uₙ = ?" style="min-width:180px;" />
+      <button class="btn-check" onclick="checkEx1(3)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex1-q3-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h1-3')">💡 Aide</button>
+    <div class="hint-box" id="h1-3">Entre u₃ et u₅, il y a 2 pas : r = (u₅ − u₃) ÷ 2. Une fois r trouvé, remonte jusqu'à u₁ en utilisant u₁ = u₃ − 2r.</div>
+  </div>
+
+  <!-- Q1.4 -->
+  <div class="question-block" id="ex1-q4">
+    <div class="q-label">Question 4</div>
+    <div class="q-text">Un chauffeur parcourt <em>u₁ = 320 km</em> le premier jour, et chaque jour la distance <em>diminue de 20 km</em>.<br>Exprimer <em>uₙ</em> en fonction de <em>n</em>.</div>
+    <div class="answer-row">
+      <span class="ineq-label">uₙ =</span>
+      <input class="math-input" id="ex1-q4-inp" placeholder="uₙ = ?" style="min-width:200px;" />
+      <button class="btn-check" onclick="checkEx1(4)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex1-q4-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h1-4')">💡 Aide</button>
+    <div class="hint-box" id="h1-4">La distance diminue → r est négatif. Applique uₙ = u₁ + (n − 1) × r, développe et réduis.</div>
+  </div>
+
+  <div class="success-banner" id="ex1-success">
+    <div class="icon">✓</div>
+    <h3>Exercice 1 terminé !</h3>
+    <p>Tu maîtrises l'expression de uₙ en fonction de n.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- EXERCICE 2 — Inéquation uₙ > k -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="exercise" id="ex2">
+  <div class="ex-header">
+    <span class="ex-tag blue">Exercice 2</span>
+    <h2>À partir de quand <em>uₙ > k</em> ?</h2>
+    <p>Résoudre une inéquation pour trouver à partir de quel rang la suite dépasse (ou descend sous) un seuil.</p>
+  </div>
+
+  <div class="score-display">
+    <span>Score :</span>
+    <span class="score-num" id="ex2-score">0 / 4</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="ex2-progress" style="background:var(--accent2);"></div></div>
+
+  <!-- Q2.1 -->
+  <div class="question-block" id="ex2-q1">
+    <div class="q-label">Question 1</div>
+    <div class="q-text">On a <em>uₙ = 6n + 14</em>. À partir de quel rang <em>n</em> a-t-on <em>uₙ > 80</em> ?</div>
+    <div class="answer-row">
+      <span class="ineq-label">n ></span>
+      <input class="math-input" id="ex2-q1-inp" placeholder="entier" style="max-width:100px;" />
+      <span style="color:var(--muted); font-size:13px;">donc à partir de n =</span>
+      <input class="math-input" id="ex2-q1-inp2" placeholder="entier" style="max-width:100px;" />
+      <button class="btn-check blue" onclick="checkEx2(1)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex2-q1-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h2-1')">💡 Aide</button>
+    <div class="hint-box" id="h2-1">Isole n dans l'inéquation 6n + 14 > 80. Une fois l'inégalité résolue, pense à prendre le premier entier qui la vérifie.</div>
+  </div>
+
+  <!-- Q2.2 -->
+  <div class="question-block" id="ex2-q2">
+    <div class="q-label">Question 2</div>
+    <div class="q-text">On a <em>uₙ = −15n + 212</em>. À partir de quel rang <em>n</em> a-t-on <em>uₙ < 50</em> ?</div>
+    <div class="answer-row">
+      <span class="ineq-label">n ></span>
+      <input class="math-input" id="ex2-q2-inp" placeholder="fraction ou entier" style="max-width:130px;" />
+      <span style="color:var(--muted); font-size:13px;">donc à partir de n =</span>
+      <input class="math-input" id="ex2-q2-inp2" placeholder="entier" style="max-width:100px;" />
+      <button class="btn-check blue" onclick="checkEx2(2)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex2-q2-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h2-2')">💡 Aide</button>
+    <div class="hint-box" id="h2-2">Isole n. Attention : quand on divise les deux membres par un nombre <strong>négatif</strong>, le sens de l'inégalité s'inverse !</div>
+  </div>
+
+  <!-- Q2.3 -->
+  <div class="question-block" id="ex2-q3">
+    <div class="q-label">Question 3</div>
+    <div class="q-text">Un bénévole ramasse <em>uₙ = −12n + 192</em> kg de déchets le jour <em>n</em>.<br>À partir de quel jour la masse ramassée sera-t-elle inférieure à <em>60 kg</em> ?</div>
+    <div class="answer-row">
+      <span class="ineq-label">À partir du jour n =</span>
+      <input class="math-input" id="ex2-q3-inp" placeholder="entier" style="max-width:100px;" />
+      <button class="btn-check blue" onclick="checkEx2(3)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex2-q3-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h2-3')">💡 Aide</button>
+    <div class="hint-box" id="h2-3">Pose l'inéquation uₙ &lt; 60 avec la formule de uₙ. Résous-la et prends le premier rang entier satisfaisant.</div>
+  </div>
+
+  <!-- Q2.4 — MCQ -->
+  <div class="question-block" id="ex2-q4">
+    <div class="q-label">Question 4 — QCM</div>
+    <div class="q-text">On a <em>uₙ = 5n − 7</em>. À partir de quel rang <em>n</em> a-t-on <em>uₙ ≥ 100</em> ?</div>
+    <div class="mcq-options" id="ex2-q4-opts">
+      <button class="mcq-opt" onclick="selectMCQ('ex2-q4', 'A', false)">
+        <span class="opt-letter">A</span> n = 21
+      </button>
+      <button class="mcq-opt" onclick="selectMCQ('ex2-q4', 'B', false)">
+        <span class="opt-letter">B</span> n = 22
+      </button>
+      <button class="mcq-opt" onclick="selectMCQ('ex2-q4', 'C', true)">
+        <span class="opt-letter">C</span> n = 22 (car 5×22−7 = 103 ≥ 100, et 5×21−7 = 98 < 100)
+      </button>
+      <button class="mcq-opt" onclick="selectMCQ('ex2-q4', 'D', false)">
+        <span class="opt-letter">D</span> n = 20
+      </button>
+    </div>
+    <div class="feedback" id="ex2-q4-fb"></div>
+  </div>
+
+  <div class="success-banner" id="ex2-success">
+    <div class="icon">✓</div>
+    <h3>Exercice 2 terminé !</h3>
+    <p>Tu sais résoudre des inéquations sur les suites arithmétiques.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- EXERCICE 3 — Nuage de points interactif -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="exercise" id="ex3">
+  <div class="ex-header">
+    <span class="ex-tag pink">Exercice 3</span>
+    <h2>Placer un nuage de points</h2>
+    <p>Clique sur le repère pour placer les points (n ; uₙ). Chaque série de 5 points à placer.</p>
+  </div>
+
+  <!-- Série 1 -->
+  <div class="question-block">
+    <div class="q-label">Série 1 / 3</div>
+    <div class="q-text">Représenter les points <em>(n ; uₙ)</em> pour n = 1, 2, 3, 4, 5, avec <em>uₙ = 3n + 4</em>.<br>
+    Calcule d'abord chaque valeur avec la formule avant de placer le point.</div>
+    <div class="canvas-wrap">
+      <canvas id="canvas1" width="680" height="320" onclick="handleCanvasClick(event, 1)"></canvas>
+      <div class="canvas-info">Clic sur le repère pour placer un point. Tolérance ±0,5 unité. Coordonnées curseur : <span id="coord1">—</span></div>
+    </div>
+    <div class="points-status" id="status1">Points placés : <span class="placed">0 / 5</span></div>
+    <div class="canvas-btn-row">
+      <button class="btn-canvas" onclick="resetCanvas(1)">🗑 Effacer</button>
+      <button class="btn-canvas validate" onclick="validateCanvas(1)">Valider le placement</button>
+    </div>
+    <div class="feedback" id="fb-canvas1"></div>
+  </div>
+
+  <!-- Série 2 -->
+  <div class="question-block">
+    <div class="q-label">Série 2 / 3</div>
+    <div class="q-text">Représenter les points <em>(n ; uₙ)</em> pour n = 1, 2, 3, 4, 5, avec <em>uₙ = −4n + 24</em>.<br>
+    Calcule d'abord chaque valeur avec la formule avant de placer le point.</div>
+    <div class="canvas-wrap">
+      <canvas id="canvas2" width="680" height="320" onclick="handleCanvasClick(event, 2)"></canvas>
+      <div class="canvas-info">Coordonnées curseur : <span id="coord2">—</span></div>
+    </div>
+    <div class="points-status" id="status2">Points placés : <span class="placed">0 / 5</span></div>
+    <div class="canvas-btn-row">
+      <button class="btn-canvas" onclick="resetCanvas(2)">🗑 Effacer</button>
+      <button class="btn-canvas validate" onclick="validateCanvas(2)">Valider le placement</button>
+    </div>
+    <div class="feedback" id="fb-canvas2"></div>
+  </div>
+
+  <!-- Série 3 -->
+  <div class="question-block">
+    <div class="q-label">Série 3 / 3</div>
+    <div class="q-text">Représenter les points <em>(n ; uₙ)</em> pour n = 1, 2, 3, 4, 5, avec <em>uₙ = 10n − 5</em>.<br>
+    Calcule d'abord chaque valeur avec la formule avant de placer le point.</div>
+    <div class="canvas-wrap">
+      <canvas id="canvas3" width="680" height="320" onclick="handleCanvasClick(event, 3)"></canvas>
+      <div class="canvas-info">Coordonnées curseur : <span id="coord3">—</span></div>
+    </div>
+    <div class="points-status" id="status3">Points placés : <span class="placed">0 / 5</span></div>
+    <div class="canvas-btn-row">
+      <button class="btn-canvas" onclick="resetCanvas(3)">🗑 Effacer</button>
+      <button class="btn-canvas validate" onclick="validateCanvas(3)">Valider le placement</button>
+    </div>
+    <div class="feedback" id="fb-canvas3"></div>
+  </div>
+
+  <div class="success-banner" id="ex3-success">
+    <div class="icon">✓</div>
+    <h3>Exercice 3 terminé !</h3>
+    <p>Tu sais représenter un nuage de points sur un repère.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- EXERCICE 4 — Calcul de somme -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="exercise" id="ex4">
+  <div class="ex-header">
+    <span class="ex-tag green">Exercice 4</span>
+    <h2>Calcul d'une somme</h2>
+    <p>Utilise la formule de la somme des termes d'une suite arithmétique.</p>
+  </div>
+
+  <div class="context">
+    <strong>Rappel — Formule :</strong><br>
+    La somme des <em>n</em> premiers termes est :<br>
+    <span style="font-family:'DM Mono',monospace; color:var(--accent); font-size:15px;">Sₙ = n × (u₁ + uₙ) / 2</span><br>
+    ou de façon équivalente :<br>
+    <span style="font-family:'DM Mono',monospace; color:var(--accent2); font-size:15px;">Sₙ = n × (2u₁ + (n−1)×r) / 2</span>
+  </div>
+
+  <div class="score-display">
+    <span>Score :</span>
+    <span class="score-num" id="ex4-score">0 / 4</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="ex4-progress" style="background:var(--ok);"></div></div>
+
+  <!-- Q4.1 -->
+  <div class="question-block">
+    <div class="q-label">Question 1</div>
+    <div class="q-text">Soit <em>uₙ = 5n + 10</em>. Calculer la somme des <em>6 premiers termes</em> (S₆).</div>
+    <div class="answer-row">
+      <span class="ineq-label">S₆ =</span>
+      <input class="math-input" id="ex4-q1-inp" placeholder="?" style="max-width:120px;" />
+      <button class="btn-check green" onclick="checkEx4(1)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex4-q1-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h4-1')">💡 Aide</button>
+    <div class="hint-box" id="h4-1">Calcule d'abord u₁ et u₆ avec la formule uₙ = 5n + 10. Puis applique : Sₙ = n × (u₁ + uₙ) / 2.</div>
+  </div>
+
+  <!-- Q4.2 -->
+  <div class="question-block">
+    <div class="q-label">Question 2</div>
+    <div class="q-text">Soit <em>uₙ = −8n + 108</em>. Calculer la somme des <em>10 premiers termes</em> (S₁₀).</div>
+    <div class="answer-row">
+      <span class="ineq-label">S₁₀ =</span>
+      <input class="math-input" id="ex4-q2-inp" placeholder="?" style="max-width:120px;" />
+      <button class="btn-check green" onclick="checkEx4(2)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex4-q2-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h4-2')">💡 Aide</button>
+    <div class="hint-box" id="h4-2">Calcule u₁ et u₁₀ avec la formule uₙ = −8n + 108. Puis applique : S₁₀ = 10 × (u₁ + u₁₀) / 2.</div>
+  </div>
+
+  <!-- Q4.3 -->
+  <div class="question-block">
+    <div class="q-label">Question 3</div>
+    <div class="q-text">Un magasin vend <em>uₙ = 4n + 16</em> articles le <em>n</em>-ième jour. Combien d'articles au total sont vendus sur les <em>5 premiers jours</em> ?</div>
+    <div class="answer-row">
+      <span class="ineq-label">S₅ =</span>
+      <input class="math-input" id="ex4-q3-inp" placeholder="?" style="max-width:120px;" />
+      <button class="btn-check green" onclick="checkEx4(3)">Vérifier</button>
+    </div>
+    <div class="feedback" id="ex4-q3-fb"></div>
+    <button class="hint-btn" onclick="toggleHint('h4-3')">💡 Aide</button>
+    <div class="hint-box" id="h4-3">Calcule u₁ et u₅ avec la formule uₙ = 4n + 16. Puis applique S₅ = 5 × (u₁ + u₅) / 2.</div>
+  </div>
+
+  <!-- Q4.4 MCQ -->
+  <div class="question-block">
+    <div class="q-label">Question 4 — QCM</div>
+    <div class="q-text">Soit <em>uₙ = −3n + 63</em>. Laquelle de ces formules donne correctement S₄ ?</div>
+    <div class="mcq-options" id="ex4-q4-opts">
+      <button class="mcq-opt" onclick="selectMCQ('ex4-q4', 'A', false)">
+        <span class="opt-letter">A</span> S₄ = 4 × u₁ = 240
+      </button>
+      <button class="mcq-opt" onclick="selectMCQ('ex4-q4', 'B', true)">
+        <span class="opt-letter">B</span> S₄ = 4 × (u₁ + u₄) / 2 = 4 × (60 + 51) / 2 = 222
+      </button>
+      <button class="mcq-opt" onclick="selectMCQ('ex4-q4', 'C', false)">
+        <span class="opt-letter">C</span> S₄ = u₁ + u₄ = 60 + 51 = 111
+      </button>
+      <button class="mcq-opt" onclick="selectMCQ('ex4-q4', 'D', false)">
+        <span class="opt-letter">D</span> S₄ = 4 × (u₁ − u₄) / 2 = 18
+      </button>
+    </div>
+    <div class="feedback" id="ex4-q4-fb"></div>
+  </div>
+
+  <div class="success-banner" id="ex4-success">
+    <div class="icon">✓</div>
+    <h3>Exercice 4 terminé !</h3>
+    <p>Tu maîtrises le calcul de sommes arithmétiques.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- EXERCICE 5 — Exercice type complet -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section class="exercise" id="ex5">
+  <div class="ex-header">
+    <span class="ex-tag multi">Exercice 5 — Type évaluation</span>
+    <h2>La boulangerie de M. Faure</h2>
+    <p>Exercice complet reprenant toutes les notions, dans le même format que l'évaluation.</p>
+  </div>
+
+  <div class="context">
+    Une boulangerie ouvre ses portes. Le premier jour, elle vend <strong>u₁ = 80 baguettes</strong>. 
+    Chaque jour suivant, les ventes augmentent de <strong>5 baguettes</strong> grâce au bouche-à-oreille. 
+    On modélise par une suite <strong>(uₙ)</strong> où uₙ représente le nombre de baguettes vendues le jour de rang <em>n</em>.
+  </div>
+
+  <div class="score-display">
+    <span>Score exercice 5 :</span>
+    <span class="score-num" id="ex5-score">0 / 8</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="ex5-progress" style="background:var(--accent3);"></div></div>
+
+  <!-- Partie A -->
+  <div class="ex5-part">
+    <div class="ex5-part-title">Partie A — Identification et formule générale</div>
+
+    <div class="question-block" style="border:none; padding:0; background:transparent; margin-bottom:18px;">
+      <div class="q-label">Question 1</div>
+      <div class="q-text">Expliquer pourquoi la suite est arithmétique, puis donner u₁ et r.</div>
+      <div class="answer-row" style="flex-wrap:wrap; gap:14px;">
+        <span style="font-size:13px; color:var(--muted);">u₁ =</span>
+        <input class="math-input" id="ex5-u1" placeholder="?" style="max-width:80px;" />
+        <span style="font-size:13px; color:var(--muted);">r =</span>
+        <input class="math-input" id="ex5-r" placeholder="?" style="max-width:80px;" />
+        <button class="btn-check" style="background:var(--accent3);" onclick="checkEx5(1)">Vérifier</button>
+      </div>
+      <div class="feedback" id="ex5-q1-fb"></div>
+    </div>
+
+    <div class="question-block" style="border:none; padding:0; background:transparent; margin-bottom:18px;">
+      <div class="q-label">Question 2</div>
+      <div class="q-text">Exprimer <em>uₙ</em> en fonction de <em>n</em> (forme réduite).</div>
+      <div class="answer-row">
+        <span class="ineq-label">uₙ =</span>
+        <input class="math-input" id="ex5-un" placeholder="ex : 5n + 75" style="min-width:180px;" />
+        <button class="btn-check" style="background:var(--accent3);" onclick="checkEx5(2)">Vérifier</button>
+      </div>
+      <div class="feedback" id="ex5-q2-fb"></div>
+    </div>
+
+    <div class="question-block" style="border:none; padding:0; background:transparent;">
+      <div class="q-label">Question 3</div>
+      <div class="q-text">Calculer le nombre de baguettes vendues le <em>15ᵉ jour</em>.</div>
+      <div class="answer-row">
+        <span class="ineq-label">u₁₅ =</span>
+        <input class="math-input" id="ex5-u15" placeholder="?" style="max-width:120px;" />
+        <button class="btn-check" style="background:var(--accent3);" onclick="checkEx5(3)">Vérifier</button>
+      </div>
+      <div class="feedback" id="ex5-q3-fb"></div>
+    </div>
+  </div>
+
+  <!-- Partie B -->
+  <div class="ex5-part">
+    <div class="ex5-part-title">Partie B — Représentation graphique</div>
+
+    <div class="question-block" style="border:none; padding:0; background:transparent;">
+      <div class="q-label">Question 4</div>
+      <div class="q-text">Représenter les points <em>(n ; uₙ)</em> pour n = 1, 2, 3, 4, 5.<br>
+      Calcule d'abord chaque valeur avec la formule uₙ trouvée précédemment.</div>
+      <div class="canvas-wrap">
+        <canvas id="canvas5" width="680" height="320" onclick="handleCanvasClick(event, 5)"></canvas>
+        <div class="canvas-info">Coordonnées : <span id="coord5">—</span></div>
+      </div>
+      <div class="points-status" id="status5">Points placés : <span class="placed">0 / 5</span></div>
+      <div class="canvas-btn-row">
+        <button class="btn-canvas" onclick="resetCanvas(5)">🗑 Effacer</button>
+        <button class="btn-canvas validate" style="background:var(--accent3); border-color:var(--accent3);" onclick="validateCanvas(5)">Valider le graphique</button>
+      </div>
+      <div class="feedback" id="fb-canvas5"></div>
+    </div>
+  </div>
+
+  <!-- Partie C -->
+  <div class="ex5-part">
+    <div class="ex5-part-title">Partie C — Seuil et inéquation</div>
+
+    <div class="question-block" style="border:none; padding:0; background:transparent; margin-bottom:18px;">
+      <div class="q-label">Question 5</div>
+      <div class="q-text">À partir de quel jour la boulangerie vendra-t-elle <em>plus de 150 baguettes</em> ?</div>
+      <div class="answer-row">
+        <span class="ineq-label">À partir du jour n =</span>
+        <input class="math-input" id="ex5-ineq" placeholder="?" style="max-width:100px;" />
+        <button class="btn-check" style="background:var(--accent3);" onclick="checkEx5(5)">Vérifier</button>
+      </div>
+      <div class="feedback" id="ex5-q5-fb"></div>
+      <button class="hint-btn" onclick="toggleHint('h5-5')">💡 Aide</button>
+      <div class="hint-box" id="h5-5">Pose l'inéquation uₙ > 150 avec la formule trouvée à la question 2. Isole n et prends le premier entier satisfaisant.</div>
+    </div>
+  </div>
+
+  <!-- Partie D -->
+  <div class="ex5-part">
+    <div class="ex5-part-title">Partie D — Somme totale</div>
+
+    <div class="question-block" style="border:none; padding:0; background:transparent; margin-bottom:18px;">
+      <div class="q-label">Question 6</div>
+      <div class="q-text">Écrire la formule de la <em>somme des n premiers termes</em> Sₙ.</div>
+      <div class="mcq-options" id="ex5-q6-opts">
+        <button class="mcq-opt" onclick="selectMCQ('ex5-q6', 'A', false)">
+          <span class="opt-letter">A</span> Sₙ = u₁ × n
+        </button>
+        <button class="mcq-opt" onclick="selectMCQ('ex5-q6', 'B', true)">
+          <span class="opt-letter">B</span> Sₙ = n × (u₁ + uₙ) / 2
+        </button>
+        <button class="mcq-opt" onclick="selectMCQ('ex5-q6', 'C', false)">
+          <span class="opt-letter">C</span> Sₙ = uₙ − u₁
+        </button>
+      </div>
+      <div class="feedback" id="ex5-q6-fb"></div>
+    </div>
+
+    <div class="question-block" style="border:none; padding:0; background:transparent;">
+      <div class="q-label">Question 7</div>
+      <div class="q-text">Calculer le nombre <em>total de baguettes</em> vendues pendant les <em>10 premiers jours</em>.</div>
+      <div class="answer-row">
+        <span class="ineq-label">S₁₀ =</span>
+        <input class="math-input" id="ex5-s10" placeholder="?" style="max-width:120px;" />
+        <button class="btn-check" style="background:var(--accent3);" onclick="checkEx5(7)">Vérifier</button>
+      </div>
+      <div class="feedback" id="ex5-q7-fb"></div>
+      <button class="hint-btn" onclick="toggleHint('h5-7')">💡 Aide</button>
+      <div class="hint-box" id="h5-7">Calcule u₁₀ avec la formule de uₙ, puis applique : S₁₀ = 10 × (u₁ + u₁₀) / 2.</div>
+    </div>
+  </div>
+
+  <div class="success-banner" id="ex5-success">
+    <div class="icon">🎓</div>
+    <h3>Exercice type terminé — Bravo !</h3>
+    <p>Tu as mobilisé toutes les compétences sur les suites arithmétiques.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ═══════════════ NAVIGATION ═══════════════
+function showEx(n) {
+  document.querySelectorAll('.exercise').forEach(e => e.classList.remove('visible'));
+  document.getElementById('ex' + n).classList.add('visible');
+  document.querySelectorAll('.nav-tab').forEach((t, i) => t.classList.toggle('active', i === n - 1));
+  // Init canvases when needed
+  if (n === 3) { setTimeout(() => { initCanvas(1); initCanvas(2); initCanvas(3); }, 50); }
+  if (n === 5) { setTimeout(() => { initCanvas(5); }, 50); }
+}
+
+// ═══════════════ HINTS ═══════════════
+function toggleHint(id) {
+  const box = document.getElementById(id);
+  box.classList.toggle('visible');
+}
+
+// ═══════════════ EXERCICE 1 ═══════════════
+let ex1Score = 0;
+const ex1Max = 4;
+const ex1Done = [false, false, false, false];
+
+function checkEx1(q) {
+  const answers = {
+    1: v => {
+      const fn = parseExpr(v);
+      if (!fn) return false;
+      return Math.abs(fn(1) - 50) < 0.1 && Math.abs(fn(2) - 58) < 0.1 && Math.abs(fn(5) - 82) < 0.1;
+    },
+    2: v => {
+      const fn = parseExpr(v);
+      if (!fn) return false;
+      return Math.abs(fn(1) - 200) < 0.1 && Math.abs(fn(2) - 188) < 0.1;
+    },
+    3: v => {
+      const rInp = document.getElementById('ex1-q3-r').value.trim();
+      const rVal = parseFloat(rInp);
+      if (Math.abs(rVal - 8) > 0.1) return false;
+      const fn = parseExpr(v);
+      if (!fn) return false;
+      return Math.abs(fn(3) - 47) < 0.1 && Math.abs(fn(5) - 63) < 0.1;
+    },
+    4: v => {
+      const fn = parseExpr(v);
+      if (!fn) return false;
+      return Math.abs(fn(1) - 320) < 0.1 && Math.abs(fn(2) - 300) < 0.1;
+    }
+  };
+
+  const inp = document.getElementById(`ex1-q${q}-inp`);
+  const fb = document.getElementById(`ex1-q${q}-fb`);
+  const val = inp.value.trim();
+
+  if (!val) { fb.className = 'feedback ko'; fb.innerHTML = '<span class="icon">⚠</span> Saisis une réponse.'; return; }
+
+  let ok = false;
+  try { ok = answers[q](val); } catch(e) { ok = false; }
+
+  inp.className = 'math-input ' + (ok ? 'correct' : 'wrong');
+  fb.className = 'feedback ' + (ok ? 'ok' : 'ko');
+
+  if (ok) {
+    const details = [
+      'Bonne réponse ! La formule est correcte.',
+      'Bonne réponse ! La formule est correcte.',
+      'Bonne réponse ! r et uₙ sont corrects.',
+      'Bonne réponse ! La formule est correcte.'
+    ];
+    fb.innerHTML = `<span class="icon">✓</span> ${details[q-1]}`;
+    if (!ex1Done[q - 1]) {
+      ex1Done[q - 1] = true;
+      ex1Score++;
+      updateScore('ex1', ex1Score, ex1Max);
+    }
+  } else {
+    const hints = [
+      'Applique uₙ = u₁ + (n−1)×r, puis développe et réduis.',
+      'Attention : r est négatif. Développe et réduis soigneusement.',
+      "Vérifie la raison : entre le rang 3 et le rang 5, combien de pas ? Puis remonte jusqu'à u₁.",
+      'r est négatif ici. Applique la formule et réduis.'
+    ];
+    fb.innerHTML = `<span class="icon">✗</span> Incorrect. ${hints[q - 1]}`;
+  }
+  checkAllDone('ex1', ex1Done, ex1Max);
+}
+
+// ═══════════════ EXERCICE 2 ═══════════════
+let ex2Score = 0;
+const ex2Max = 4;
+const ex2Done = [false, false, false, false];
+
+function checkEx2(q) {
+  if (q === 1) {
+    const v1 = parseFloat(document.getElementById('ex2-q1-inp').value);
+    const v2 = parseFloat(document.getElementById('ex2-q1-inp2').value);
+    const fb = document.getElementById('ex2-q1-fb');
+    // 6n + 14 > 80 → n > 11 → n = 12
+    const ok = v1 === 11 && v2 === 12;
+    markFeedback('ex2-q1-inp', 'ex2-q1-fb', ok,
+      'Bonne réponse !',
+      'Résous l\'inéquation pour trouver la valeur exacte de n, puis identifie le premier entier.');
+    markFeedback('ex2-q1-inp2', null, ok);
+    if (ok && !ex2Done[0]) { ex2Done[0] = true; ex2Score++; updateScore('ex2', ex2Score, ex2Max); }
+  }
+  if (q === 2) {
+    const v2 = parseFloat(document.getElementById('ex2-q2-inp2').value);
+    const fb = document.getElementById('ex2-q2-fb');
+    // -15n+212 < 50 → -15n < -162 → n > 10.8 → n = 11
+    const ok = v2 === 11;
+    fb.className = 'feedback ' + (ok ? 'ok' : 'ko');
+    document.getElementById('ex2-q2-inp2').className = 'math-input ' + (ok ? 'correct' : 'wrong');
+    fb.innerHTML = ok
+      ? '<span class="icon">✓</span> Bonne réponse !'
+      : '<span class="icon">✗</span> Attention au sens de l\'inégalité lors de la division par un nombre négatif.';
+    if (ok && !ex2Done[1]) { ex2Done[1] = true; ex2Score++; updateScore('ex2', ex2Score, ex2Max); }
+  }
+  if (q === 3) {
+    const v = parseFloat(document.getElementById('ex2-q3-inp').value);
+    // -12n+192 < 60 → -12n < -132 → n > 11 → n = 12
+    const ok = v === 12;
+    markFeedback('ex2-q3-inp', 'ex2-q3-fb', ok,
+      'Bonne réponse !',
+      'Pose l\'inéquation uₙ < 60, isole n (attention au signe de r), puis prends le premier entier.');
+    if (ok && !ex2Done[2]) { ex2Done[2] = true; ex2Score++; updateScore('ex2', ex2Score, ex2Max); }
+  }
+  checkAllDone('ex2', ex2Done, ex2Max);
+}
+
+// ═══════════════ MCQ ═══════════════
+const mcqScores = {};
+
+function selectMCQ(id, letter, isCorrect) {
+  const container = document.getElementById(id + '-opts');
+  if (!container || container.dataset.done) return;
+
+  const opts = container.querySelectorAll('.mcq-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  const clicked = [...opts].find(o => o.textContent.trim().startsWith(letter));
+  const fb = document.getElementById(id + '-fb');
+
+  if (isCorrect) {
+    clicked.classList.add('correct-ans');
+    fb.className = 'feedback ok';
+    fb.innerHTML = '<span class="icon">✓</span> Bonne réponse !';
+  } else {
+    clicked.classList.add('wrong-ans');
+    // find correct
+    fb.className = 'feedback ko';
+    fb.innerHTML = '<span class="icon">✗</span> Ce n\'est pas la bonne réponse. Relis les options.';
+  }
+
+  // score tracking for MCQ in ex2/ex4/ex5
+  if (!mcqScores[id]) {
+    mcqScores[id] = isCorrect;
+    if (id === 'ex2-q4' && isCorrect && !ex2Done[3]) {
+      ex2Done[3] = true; ex2Score++; updateScore('ex2', ex2Score, ex2Max);
+      checkAllDone('ex2', ex2Done, ex2Max);
+    }
+    if (id === 'ex4-q4' && isCorrect) {
+      if (!ex4Done[3]) { ex4Done[3] = true; ex4Score++; updateScore('ex4', ex4Score, ex4Max); }
+      checkAllDone('ex4', ex4Done, ex4Max);
+    }
+    if (id === 'ex5-q6' && isCorrect) {
+      if (!ex5Done[5]) { ex5Done[5] = true; ex5Score++; updateScore('ex5', ex5Score, ex5Max); }
+      checkAllDone('ex5', ex5Done, ex5Max);
+    }
+  }
+  container.dataset.done = '1';
+}
+
+// ═══════════════ EXERCICE 4 ═══════════════
+let ex4Score = 0;
+const ex4Max = 4;
+const ex4Done = [false, false, false, false];
+
+function checkEx4(q) {
+  // uₙ = 5n+10 : S6 = 6*(15+40)/2 = 165
+  // uₙ = -8n+108 : S10 = 10*(100+28)/2 = 640
+  // uₙ = 4n+16 : S5 = 5*(20+36)/2 = 140
+  const expected = [165, 640, 140];
+  const msgs = [
+    '✓ Correct ! u₁=15, u₆=40 → S₆ = 6×(15+40)/2 = 165.',
+    '✓ Correct ! u₁=100, u₁₀=28 → S₁₀ = 10×128/2 = 640.',
+    '✓ Correct ! u₁=20, u₅=36 → S₅ = 5×56/2 = 140.'
+  ];
+  const v = parseFloat(document.getElementById(`ex4-q${q}-inp`).value);
+  const ok = Math.abs(v - expected[q - 1]) < 0.5;
+  markFeedback(`ex4-q${q}-inp`, `ex4-q${q}-fb`, ok, msgs[q - 1], `Rappel : Sₙ = n × (u₁ + uₙ) / 2.`);
+  if (ok && !ex4Done[q - 1]) { ex4Done[q - 1] = true; ex4Score++; updateScore('ex4', ex4Score, ex4Max); }
+  checkAllDone('ex4', ex4Done, ex4Max);
+}
+
+// ═══════════════ EXERCICE 5 ═══════════════
+let ex5Score = 0;
+const ex5Max = 8;
+const ex5Done = Array(8).fill(false);
+
+function checkEx5(q) {
+  if (q === 1) {
+    const u1 = parseFloat(document.getElementById('ex5-u1').value);
+    const r = parseFloat(document.getElementById('ex5-r').value);
+    const ok = u1 === 80 && r === 5;
+    const fb = document.getElementById('ex5-q1-fb');
+    document.getElementById('ex5-u1').className = 'math-input ' + (ok ? 'correct' : 'wrong');
+    document.getElementById('ex5-r').className = 'math-input ' + (ok ? 'correct' : 'wrong');
+    fb.className = 'feedback ' + (ok ? 'ok' : 'ko');
+    fb.innerHTML = ok ? '<span class="icon">✓</span> Correct ! u₁ = 80, r = 5.' : '<span class="icon">✗</span> Relis l\'énoncé : u₁ = 80 et chaque jour +5 baguettes → r = 5.';
+    if (ok && !ex5Done[0]) { ex5Done[0] = true; ex5Score++; updateScore('ex5', ex5Score, ex5Max); }
+  }
+  if (q === 2) {
+    const fn = parseExpr(document.getElementById('ex5-un').value);
+    // uₙ = 5n + 75
+    const ok = fn && Math.abs(fn(1) - 80) < 0.1 && Math.abs(fn(3) - 90) < 0.1;
+    markFeedback('ex5-un', 'ex5-q2-fb', ok,
+      '✓ Correct ! uₙ = 80 + (n−1)×5 = 5n + 75.',
+      'uₙ = 80 + (n−1)×5 = 80 + 5n − 5 = 5n + 75.');
+    if (ok && !ex5Done[1]) { ex5Done[1] = true; ex5Score++; updateScore('ex5', ex5Score, ex5Max); }
+  }
+  if (q === 3) {
+    const v = parseFloat(document.getElementById('ex5-u15').value);
+    // u15 = 5*15+75 = 150
+    const ok = Math.abs(v - 150) < 0.5;
+    markFeedback('ex5-u15', 'ex5-q3-fb', ok, 'Bonne réponse !', 'Utilise la formule uₙ que tu as trouvée et remplace n par 15.');
+    if (ok && !ex5Done[2]) { ex5Done[2] = true; ex5Score++; updateScore('ex5', ex5Score, ex5Max); }
+  }
+  if (q === 5) {
+    const v = parseFloat(document.getElementById('ex5-ineq').value);
+    const ok = v === 16;
+    markFeedback('ex5-ineq', 'ex5-q5-fb', ok, 'Bonne réponse !', 'Pose uₙ > 150, isole n, puis prends le premier entier qui vérifie l\'inégalité.');
+    if (ok && !ex5Done[4]) { ex5Done[4] = true; ex5Score++; updateScore('ex5', ex5Score, ex5Max); }
+  }
+  if (q === 7) {
+    const v = parseFloat(document.getElementById('ex5-s10').value);
+    const ok = Math.abs(v - 1025) < 0.5;
+    markFeedback('ex5-s10', 'ex5-q7-fb', ok, 'Bonne réponse !', 'Calcule u₁₀ avec la formule, puis applique Sₙ = n × (u₁ + uₙ) / 2.');
+    if (ok && !ex5Done[6]) { ex5Done[6] = true; ex5Score++; updateScore('ex5', ex5Score, ex5Max); }
+  }
+  checkAllDone('ex5', ex5Done, ex5Max);
+}
+
+// ═══════════════ CANVAS — REPÈRE ═══════════════
+// Config par canvas id
+const canvasConfigs = {
+  1: { xMin: 0, xMax: 6, yMin: 0, yMax: 24, xStep: 1, yStep: 2, targets: [{x:1,y:7},{x:2,y:10},{x:3,y:13},{x:4,y:16},{x:5,y:19}] },
+  2: { xMin: 0, xMax: 6, yMin: 0, yMax: 24, xStep: 1, yStep: 2, targets: [{x:1,y:20},{x:2,y:16},{x:3,y:12},{x:4,y:8},{x:5,y:4}] },
+  3: { xMin: 0, xMax: 6, yMin: 0, yMax: 50, xStep: 1, yStep: 5, targets: [{x:1,y:5},{x:2,y:15},{x:3,y:25},{x:4,y:35},{x:5,y:45}] },
+  5: { xMin: 0, xMax: 6, yMin: 70, yMax: 110, xStep: 1, yStep: 5, targets: [{x:1,y:80},{x:2,y:85},{x:3,y:90},{x:4,y:95},{x:5,y:100}] }
+};
+const canvasPoints = { 1: [], 2: [], 3: [], 5: [] };
+const canvasValidated = { 1: false, 2: false, 3: false, 5: false };
+const canvasScores = { 1: false, 2: false, 3: false };
+let ex3CanvasScore = 0;
+
+function getCanvasScale(id) {
+  const c = document.getElementById('canvas' + id);
+  const cfg = canvasConfigs[id];
+  const pad = { l: 52, r: 20, t: 20, b: 42 };
+  const w = c.width - pad.l - pad.r;
+  const h = c.height - pad.t - pad.b;
+  const xRange = cfg.xMax - cfg.xMin;
+  const yRange = cfg.yMax - cfg.yMin;
+  return { pad, w, h, sx: w / xRange, sy: h / yRange, cfg };
+}
+
+function mathToCanvas(id, mx, my) {
+  const { pad, h, sx, sy, cfg } = getCanvasScale(id);
+  return {
+    cx: pad.l + (mx - cfg.xMin) * sx,
+    cy: pad.t + (cfg.yMax - my) * sy
+  };
+}
+
+function canvasToMath(id, cx, cy) {
+  const canvas = document.getElementById('canvas' + id);
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const px = (cx - rect.left) * scaleX;
+  const py = (cy - rect.top) * scaleY;
+  const { pad, h, sx, sy, cfg } = getCanvasScale(id);
+  return {
+    mx: (px - pad.l) / sx + cfg.xMin,
+    my: cfg.yMax - (py - pad.t) / sy
+  };
+}
+
+function initCanvas(id) {
+  const canvas = document.getElementById('canvas' + id);
+  if (!canvas) return;
+  canvas.style.maxWidth = '100%';
+  canvas.style.height = 'auto';
+  drawCanvas(id);
+
+  canvas.addEventListener('mousemove', (e) => {
+    const { mx, my } = canvasToMath(id, e.clientX, e.clientY);
+    const el = document.getElementById('coord' + id);
+    if (el) el.textContent = `(${mx.toFixed(1)} ; ${my.toFixed(1)})`;
+  });
+}
+
+function drawCanvas(id) {
+  const canvas = document.getElementById('canvas' + id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cfg = canvasConfigs[id];
+  const { pad, w, h, sx, sy } = getCanvasScale(id);
+  const W = canvas.width, H = canvas.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#16161e';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#2a2a38';
+  ctx.lineWidth = 1;
+  for (let x = cfg.xMin; x <= cfg.xMax; x += cfg.xStep) {
+    const {cx} = mathToCanvas(id, x, 0);
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + h); ctx.stroke();
+  }
+  for (let y = cfg.yMin; y <= cfg.yMax; y += cfg.yStep) {
+    const {cy} = mathToCanvas(id, 0, y);
+    ctx.beginPath(); ctx.moveTo(pad.l, cy); ctx.lineTo(pad.l + w, cy); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#555568';
+  ctx.lineWidth = 1.5;
+  // x axis
+  const {cy: axisY} = mathToCanvas(id, 0, cfg.yMin);
+  ctx.beginPath(); ctx.moveTo(pad.l, axisY); ctx.lineTo(pad.l + w, axisY); ctx.stroke();
+  // y axis
+  const {cx: axisX} = mathToCanvas(id, cfg.xMin, 0);
+  ctx.beginPath(); ctx.moveTo(axisX, pad.t); ctx.lineTo(axisX, pad.t + h); ctx.stroke();
+
+  // Labels x
+  ctx.fillStyle = '#888898';
+  ctx.font = '12px DM Mono, monospace';
+  ctx.textAlign = 'center';
+  for (let x = cfg.xMin + cfg.xStep; x <= cfg.xMax; x += cfg.xStep) {
+    const {cx} = mathToCanvas(id, x, 0);
+    ctx.fillText(x, cx, pad.t + h + 18);
+  }
+  // Labels y
+  ctx.textAlign = 'right';
+  for (let y = cfg.yMin; y <= cfg.yMax; y += cfg.yStep) {
+    if (y === cfg.yMin && cfg.yMin !== 0) {
+      const {cy} = mathToCanvas(id, 0, y);
+      ctx.fillText(y, pad.l - 6, cy + 4);
+      continue;
+    }
+    const {cy} = mathToCanvas(id, 0, y);
+    ctx.fillText(y, pad.l - 6, cy + 4);
+  }
+
+  // Axis labels
+  ctx.fillStyle = '#7ecff0';
+  ctx.font = 'italic 13px DM Sans, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('n', pad.l + w + 10, axisY + 4);
+  ctx.textAlign = 'left';
+  ctx.fillText('uₙ', axisX + 6, pad.t + 14);
+
+  // User points
+  const pts = canvasPoints[id];
+  const validated = canvasValidated[id];
+  const targets = cfg.targets;
+
+  pts.forEach(p => {
+    const {cx, cy} = mathToCanvas(id, p.mx, p.my);
+    let color = '#7ecff0';
+    if (validated) {
+      const near = targets.find(t => Math.abs(t.x - p.mx) < 0.5 && Math.abs(t.y - p.my) < 0.5 * (cfg.yMax - cfg.yMin) / 12);
+      color = near ? '#5dce8e' : '#f07e9a';
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = color + '33';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // Show target points if validated
+  if (validated) {
+    targets.forEach(t => {
+      const {cx, cy} = mathToCanvas(id, t.x, t.y);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#5dce8e55';
+      ctx.fill();
+      ctx.strokeStyle = '#5dce8e';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+}
+
+function handleCanvasClick(event, id) {
+  if (canvasValidated[id]) return;
+  const pts = canvasPoints[id];
+  if (pts.length >= 5) return;
+  const {mx, my} = canvasToMath(id, event.clientX, event.clientY);
+  const cfg = canvasConfigs[id];
+  if (mx < cfg.xMin || mx > cfg.xMax || my < cfg.yMin || my > cfg.yMax) return;
+  // Snap to nearest integer x, half-step y
+  const snappedX = Math.round(mx);
+  const snappedY = Math.round(my / cfg.yStep) * cfg.yStep;
+  // Don't double-place at same x
+  if (pts.find(p => p.mx === snappedX)) return;
+  pts.push({ mx: snappedX, my: snappedY });
+  updatePointsStatus(id);
+  drawCanvas(id);
+}
+
+function updatePointsStatus(id) {
+  const el = document.getElementById('status' + id);
+  if (el) {
+    const n = canvasPoints[id].length;
+    el.innerHTML = `Points placés : <span class="placed">${n} / 5</span>`;
+  }
+}
+
+function resetCanvas(id) {
+  canvasPoints[id] = [];
+  canvasValidated[id] = false;
+  updatePointsStatus(id);
+  const fb = document.getElementById('fb-canvas' + id);
+  if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
+  drawCanvas(id);
+}
+
+function validateCanvas(id) {
+  const pts = canvasPoints[id];
+  const targets = canvasConfigs[id].targets;
+  if (pts.length === 0) {
+    const fb = document.getElementById('fb-canvas' + id);
+    fb.className = 'feedback ko';
+    fb.innerHTML = '<span class="icon">⚠</span> Place au moins un point avant de valider.';
+    return;
+  }
+  canvasValidated[id] = true;
+  drawCanvas(id);
+
+  let correct = 0;
+  const cfg = canvasConfigs[id];
+  pts.forEach(p => {
+    const near = targets.find(t => Math.abs(t.x - p.mx) <= 0.5 && Math.abs(t.y - p.my) <= cfg.yStep * 0.6);
+    if (near) correct++;
+  });
+
+  const fb = document.getElementById('fb-canvas' + id);
+  if (correct === 5 && pts.length === 5) {
+    fb.className = 'feedback ok';
+    fb.innerHTML = `<span class="icon">✓</span> Parfait ! Les 5 points sont correctement placés.`;
+    // score
+    if (id <= 3 && !canvasScores[id]) {
+      canvasScores[id] = true;
+      ex3CanvasScore++;
+      if (ex3CanvasScore === 3) {
+        document.getElementById('ex3-success').classList.add('visible');
+      }
+    }
+    if (id === 5 && !ex5Done[3]) {
+      ex5Done[3] = true; ex5Score++; updateScore('ex5', ex5Score, ex5Max);
+      checkAllDone('ex5', ex5Done, ex5Max);
+    }
+  } else {
+    fb.className = 'feedback ko';
+    fb.innerHTML = `<span class="icon">✗</span> ${correct} point(s) correct(s) sur 5. Les points cibles sont affichés en vert pointillé.`;
+  }
+}
+
+// ═══════════════ HELPERS ═══════════════
+function parseExpr(str) {
+  if (!str || str.trim() === '') return null;
+  // Replace common notation
+  let s = str.trim()
+    .replace(/×/g, '*').replace(/÷/g, '/')
+    .replace(/\s/g, '')
+    .toLowerCase();
+  try {
+    return (n) => {
+      let expr = s.replace(/n/g, `(${n})`);
+      return eval(expr);
+    };
+  } catch {
+    return null;
+  }
+}
+
+function markFeedback(inpId, fbId, ok, okMsg, koMsg) {
+  const inp = document.getElementById(inpId);
+  if (inp) inp.className = 'math-input ' + (ok ? 'correct' : 'wrong');
+  if (fbId) {
+    const fb = document.getElementById(fbId);
+    if (fb) {
+      fb.className = 'feedback ' + (ok ? 'ok' : 'ko');
+      fb.innerHTML = ok
+        ? `<span class="icon">✓</span> ${okMsg}`
+        : `<span class="icon">✗</span> ${koMsg}`;
+    }
+  }
+}
+
+function updateScore(exId, score, max) {
+  const el = document.getElementById(`${exId}-score`);
+  if (el) el.textContent = `${score} / ${max}`;
+  const bar = document.getElementById(`${exId}-progress`);
+  if (bar) bar.style.width = `${(score / max) * 100}%`;
+}
+
+function checkAllDone(exId, doneArr, max) {
+  const countDone = doneArr.filter(Boolean).length;
+  if (countDone >= max) {
+    const banner = document.getElementById(`${exId}-success`);
+    if (banner) banner.classList.add('visible');
+  }
+}
+
+// ═══════════════ INIT ═══════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Canvas for ex1 is not needed; init ex3 on demand
+});
+</script>
+</body>
+</html>
